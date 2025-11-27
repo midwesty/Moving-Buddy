@@ -922,53 +922,72 @@ function renderAll() {
   }
 
   /* Items */
-  move.items.forEach(item => {
-    if (item.location === 'garage' || item.insideParentId != null) return;
-    const tpl = getTemplate(move, item.templateId);
-    const isStorage = tpl && tpl.hasStorage;
-    const div = document.createElement('div');
-    div.className = 'item' + (isStorage ? ' storage-item' : '');
-    if (appState.selectedItemId === item.id) {
-      div.classList.add('selected');
-    }
-    const wUnits = inchesToUnits(item.lengthInches);
-    const hUnits = inchesToUnits(item.widthInches);
-    const widthPx = wUnits * CELL_PIXELS;
-    const heightPx = hUnits * CELL_PIXELS;
-    div.style.width = widthPx + 'px';
-    div.style.height = heightPx + 'px';
-
-    let leftPx, topPx;
-    if (typeof item.location === 'number') {
-      const cPos = positions[item.location];
-      if (!cPos) return;
-      const xUnits = item.xUnits || 0;
-      const yUnits = item.yUnits || 0;
-      leftPx = cPos.x + xUnits * CELL_PIXELS;
-      topPx = cPos.y + yUnits * CELL_PIXELS;
-      const ratio = item.fullnessRatio;
-      div.style.backgroundColor = fullnessColor(ratio);
-      div.title = tpl
-        ? `${item.name}\nStack: ${item.topHeight || 0} / ${
-            getContainer(move, item.location).heightInches
-          } in`
-        : item.name;
-    } else {
-      const st = positions['_staging'];
-      if (!st) return;
-      leftPx = item.stagingLeftPx != null ? item.stagingLeftPx : st.x + 10;
-      topPx = item.stagingTopPx != null ? item.stagingTopPx : st.y + 10;
-      div.style.backgroundColor = '#d0f0ff';
-    }
-
-    div.style.left = leftPx + 'px';
-    div.style.top = topPx + 'px';
-    div.textContent = item.name;
-    div.dataset.itemId = item.id;
-
-    attachItemDragHandlers(div);
-    layoutArea.appendChild(div);
+/* Items (STACK-ORDERED DRAWING) */
+const drawItems = move.items
+  .filter(i => i.location !== 'garage' && i.insideParentId == null)
+  .sort((a, b) => {
+    const ah = a.topHeight || 0;
+    const bh = b.topHeight || 0;
+    return ah - bh; // bottom → top
   });
+
+// compute container layout ONCE per render
+const itemPositions = computeContainerLayoutPositions(move);
+
+drawItems.forEach(item => {
+  const tpl = getTemplate(move, item.templateId);
+  const isStorage = tpl && tpl.hasStorage;
+  const div = document.createElement('div');
+
+  div.className = 'item' + (isStorage ? ' storage-item' : '');
+  if (appState.selectedItemId === item.id) {
+    div.classList.add('selected');
+  }
+
+  const wUnits = inchesToUnits(item.lengthInches);
+  const hUnits = inchesToUnits(item.widthInches);
+  const widthPx = wUnits * CELL_PIXELS;
+  const heightPx = hUnits * CELL_PIXELS;
+  div.style.width = widthPx + 'px';
+  div.style.height = heightPx + 'px';
+
+  let leftPx, topPx;
+
+  // INSIDE A CONTAINER
+  if (typeof item.location === 'number') {
+    const cPos = itemPositions[item.location];
+    if (!cPos) return;
+
+    const xUnits = item.xUnits || 0;
+    const yUnits = item.yUnits || 0;
+
+    leftPx = cPos.x + xUnits * CELL_PIXELS;
+    topPx = cPos.y + yUnits * CELL_PIXELS;
+
+    div.style.backgroundColor = fullnessColor(item.fullnessRatio);
+    div.title = `${item.name}\nStack height: ${item.topHeight || 0}`;
+  }
+
+  // IN STAGING AREA
+  else {
+    const st = itemPositions['_staging'];
+    if (!st) return;
+
+    leftPx = (item.stagingLeftPx != null) ? item.stagingLeftPx : st.x + 10;
+    topPx = (item.stagingTopPx != null) ? item.stagingTopPx : st.y + 10;
+
+    div.style.backgroundColor = '#d0f0ff';
+  }
+
+  div.style.left = leftPx + 'px';
+  div.style.top = topPx + 'px';
+  div.textContent = item.name;
+  div.dataset.itemId = item.id;
+
+  attachItemDragHandlers(div);
+  layoutArea.appendChild(div);
+});
+
 
   /* Garage list */
   const garageList = document.getElementById('garageList');
