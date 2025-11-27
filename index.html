@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MovingBuddy - Move Planner</title>
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+<div id="app">
+
+  <!-- LEFT PANEL -->
+  <div id="leftPanel">
+    <div class="section">
+      <h3>MovingBuddy – Moves</h3>
+      <label>Current Move:
+        <select id="moveSelect"></select>
+      </label>
+      <button id="btnNewMove">New</button>
+      <button id="btnSaveMove">Save</button>
+      <button id="btnSaveAsMove">Save As</button>
+      <button id="btnDeleteMove">Delete</button>
+    </div>
+
+    <div class="section">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Containers (PODs / Vehicles)</h3>
+        <button id="btnToggleContainers" class="small">Hide</button>
+      </div>
+
+      <div id="containerControls">
+        <div id="containerList" style="margin-top:4px;"></div>
+        <div id="containerEdit" class="muted" style="margin-top:4px;"></div>
+
+        <h4>Add Container</h4>
+        <label>Name
+          <input type="text" id="containerName" placeholder="16' POD, U-Haul 20ft, Honda Fit...">
+        </label>
+
+        <label>Inner length – feet
+          <input type="number" id="containerLengthFt" min="0" step="1" value="16">
+        </label>
+        <label>Inner length – extra inches
+          <input type="number" id="containerLengthIn" min="0" max="11" step="1" value="0">
+        </label>
+
+        <label>Inner width – feet
+          <input type="number" id="containerWidthFt" min="0" step="1" value="8">
+        </label>
+        <label>Inner width – extra inches
+          <input type="number" id="containerWidthIn" min="0" max="11" step="1" value="0">
+        </label>
+
+        <label>Max height – feet
+          <input type="number" id="containerHeightFt" min="0" step="1" value="8">
+        </label>
+        <label>Max height – extra inches
+          <input type="number" id="containerHeightIn" min="0" max="11" step="1" value="0">
+        </label>
+
+        <button id="btnAddContainer">Add Container</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Item Templates (Library)</h3>
+        <button id="btnToggleTemplates" class="small">Hide</button>
+      </div>
+
+      <div id="templateControls" style="margin-top:4px;">
+        <label>Search Templates
+          <input type="text" id="templateSearch" placeholder="Box, Mattress, Shelf...">
+        </label>
+
+        <label>Show:
+          <select id="templateViewFilter">
+            <option value="all">All</option>
+            <option value="default">Premade templates</option>
+            <option value="user">User-added templates</option>
+          </select>
+        </label>
+
+        <div id="templateList"></div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <h4 style="margin:0;">Add an Item/Template</h4>
+        <button id="btnToggleAddTemplate" class="small">Hide</button>
+      </div>
+
+      <!-- NEW COLLAPSIBLE WRAPPER -->
+      <div id="addTemplateControls">
+
+        <label>Name
+          <input type="text" id="tplName" placeholder="Couch A, Medium Box, Bookshelf...">
+        </label>
+
+        <label>Length – feet <input type="number" id="tplLengthFt" min="0" step="1" value="2"></label>
+        <label>Length – extra inches <input type="number" id="tplLengthIn" min="0" max="11" step="1" value="0"></label>
+
+        <label>Width – feet <input type="number" id="tplWidthFt" min="0" step="1" value="2"></label>
+        <label>Width – extra inches <input type="number" id="tplWidthIn" min="0" max="11" step="1" value="0"></label>
+
+        <label>Height – feet <input type="number" id="tplHeightFt" min="0" step="1" value="2"></label>
+        <label>Height – extra inches <input type="number" id="tplHeightIn" min="0" max="11" step="1" value="0"></label>
+
+        <label>
+          <input type="checkbox" id="tplHasStorage"> Has internal storage (shelves / compartments)
+        </label>
+
+        <div id="tplStorageFields" style="display:none;">
+          <label>Number of shelves/slots <input type="number" id="tplStorageSlots" min="1" step="1" value="4"></label>
+
+          <label>Shelf/slot length – feet <input type="number" id="tplSlotLengthFt" min="0" step="1" value="0"></label>
+          <label>Shelf/slot length – extra inches <input type="number" id="tplSlotLengthIn" min="0" max="11" step="1" value="0"></label>
+
+          <label>Shelf/slot width – feet <input type="number" id="tplSlotWidthFt" min="0" step="1" value="0"></label>
+          <label>Shelf/slot width – extra inches <input type="number" id="tplSlotWidthIn" min="0" max="11" step="1" value="0"></label>
+
+          <label>Shelf/slot height – feet <input type="number" id="tplSlotHeightFt" min="0" step="1" value="0"></label>
+          <label>Shelf/slot height – extra inches <input type="number" id="tplSlotHeightIn" min="0" max="11" step="1" value="0"></label>
+        </div>
+
+        <button id="btnAddTemplate">Add Template</button>
+      </div>
+    </div>
+
+  </div> <!-- /LEFT PANEL -->
+
+  <!-- CENTER PANEL -->
+  <div id="centerPanel">
+    <div class="section">
+      <h3 style="display:inline-block;">Layout</h3>
+      <button id="btnUndo" class="small">Undo</button>
+      <button id="btnRedo" class="small">Redo</button>
+      <br>
+      <span class="muted">
+        Drag items between containers and staging (left-click only).
+        Grid: 6" per cell (8 ft = 16 cells).
+        Drag container/staging labels to rearrange them.
+      </span>
+    </div>
+
+    <div id="layoutAreaWrapper">
+      <div id="layoutArea"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div id="rightPanel">
+    <div class="section">
+      <h3>Selected Item</h3>
+      <div id="selectedInfo" class="muted">No item selected.</div>
+      <div id="selectedActions"></div>
+      <div id="storageManager"></div>
+    </div>
+
+    <div class="section">
+      <h3>Garage & Stats</h3>
+
+      <div class="panel-tabs">
+        <div class="panel-tab active" data-tab="garageTab">Garage</div>
+        <div class="panel-tab" data-tab="containerStatsTab">Container Stats</div>
+      </div>
+
+      <div class="panel-tab-content" id="garageTab">
+        <div id="garageList"></div>
+      </div>
+
+      <div class="panel-tab-content" id="containerStatsTab" style="display:none;">
+        <div id="statsContent" class="muted">No containers yet.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Inventory</h3>
+
+      <label>Search 
+        <input type="text" id="inventorySearch" placeholder="Couch, Box, Shelf...">
+      </label>
+
+      <label>Filter:
+        <select id="inventoryFilter">
+          <option value="all">All items</option>
+          <option value="packed">Packed (in PODs/vehicles)</option>
+          <option value="notPacked">Not packed (staging/garage)</option>
+        </select>
+      </label>
+
+      <div style="max-height:250px; overflow-y:auto; margin-top:4px;">
+        <table class="inventory" id="inventoryTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Location</th>
+              <th>Inside</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div> <!-- END RIGHT PANEL -->
+
+</div> <!-- END #app -->
+
+<!-- ITEM EDIT MODAL -->
+<div id="itemEditModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>Edit Item</h3>
+    <div id="itemEditForm"></div>
+    <div class="modal-actions">
+      <button id="itemEditCancel">Cancel</button>
+      <button id="itemEditSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONTAINER EDIT MODAL -->
+<div id="containerEditModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>Edit Container</h3>
+    <div id="containerEditForm"></div>
+    <div class="modal-actions">
+      <button id="containerEditCancel">Cancel</button>
+      <button id="containerEditDelete">Delete</button>
+      <button id="containerEditSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script src="script.js"></script>
+
+</body>
+</html>
